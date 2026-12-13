@@ -157,7 +157,12 @@ http.createServer(async (req, res) => {
       const upload = route.startsWith('/uploads/')
       if (upload && !/^\/uploads\/[a-f0-9-]+\.(png|jpg|webp)$/.test(route)) fail('Not found', 404)
       const base = upload ? path.join(data, 'uploads') : path.join(root, 'dist')
-      const target = upload ? path.join(base, path.basename(route)) : path.resolve(base, `.${decodeURIComponent(route)}`)
+      const target = upload
+  ? path.join(base, path.basename(route))
+  : path.resolve(
+      base,
+      route === '/' ? './index.html' : `.${decodeURIComponent(route)}`
+    )
       if (!target.startsWith(base + path.sep)) fail('Not found', 404)
       if (upload && !existsSync(target)) fail('Not found', 404)
       const file = existsSync(target) && path.extname(target) ? target : path.join(root, 'dist/index.html')
