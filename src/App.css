@@ -11,6 +11,8 @@
   --serif: 'Playfair Display', Georgia, serif;
   --content: 1240px;
 }
+.hero-arrow-down { transform: rotate(45deg); display: inline-block; }
+.hero-arrow-up { transform: rotate(-45deg); display: inline-block; }
 
 .purchase-controls { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 12px; }
 .quantity-control { display: flex; border: 1px solid #cdbba6; border-radius: 8px; overflow: hidden; background: #fffaf3; }
@@ -446,11 +448,11 @@ footer > div { justify-self: end; display: flex; gap: 22px; font-size: 10px; }
 }
 
 @media (max-width: 400px) {
-  .shelf-grid { grid-template-columns: 1fr; }
-  .drinks-shelf .shelf-card-1 { grid-column: 1; }
-  .shelf-photo, .drinks-shelf .shelf-photo { height: 390px; }
-  .shelf-info h3 { min-height: auto; }
-  .shelf-info > div { align-items: flex-end; flex-direction: row; }
+  .shelf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .drinks-shelf .shelf-card-1 { grid-column: auto; }
+  .shelf-photo, .drinks-shelf .shelf-photo { height: clamp(175px, 55vw, 220px); }
+  .shelf-info h3 { min-height: 44px; }
+  .shelf-info > div { align-items: flex-start; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {

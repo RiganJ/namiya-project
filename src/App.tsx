@@ -3,6 +3,10 @@ import { gsap } from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import './App.css'
 import { api, type Product, type Settings } from './api'
+import { FontAwesomeIcon as Icon } from '@fortawesome/react-fontawesome'
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
+const downArrow = <Icon icon={faArrowRight} className="hero-arrow-down" aria-hidden="true" />
+const upArrow = <Icon icon={faArrowRight} className="hero-arrow-up" aria-hidden="true" />
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -288,7 +292,7 @@ function App() {
       <header className={`navbar ${activeSlide === 0 ? 'navbar-on-light' : 'navbar-on-dark'}`} id="top">
         <a className="brand" href="#top" aria-label="Namiya Cake & Co. — beranda"><img className="brand-seal" src="/favicon.svg" alt="" /><span>Namiya <small>Cake &amp; Co.</small></span></a>
         <nav aria-label="Navigasi utama"><a href="#story">Tentang</a><a href="#catalog">Katalog</a><a href="#hampers">Hampers</a></nav>
-        <a className="nav-cta" href="#catalog">Pilih favorit <span aria-hidden="true">↘</span></a>
+        <a className="nav-cta" href="#catalog">Pilih favorit {downArrow}</a>
       </header>
 
       <main>
@@ -308,7 +312,7 @@ function App() {
               </div>
               <div className="hero-copy-details">
                 <p>Kue rumahan dan minuman pilihan, dibuat dalam batch kecil untuk merayakan momen sederhana yang terasa istimewa.</p>
-                <div className="hero-actions"><a className="button-primary" href="#catalog">Jelajahi katalog</a><a className="text-link" href="#hampers">Lihat hampers ↘</a></div>
+                <div className="hero-actions"><a className="button-primary" href="#catalog">Jelajahi katalog</a><a className="text-link" href="#hampers">Lihat hampers {downArrow}</a></div>
               </div>
               <div className="mobile-hero-curation" aria-label="Pilihan signature Namiya">
                 <span>Signature selection</span>
@@ -335,7 +339,7 @@ function App() {
             </div>
             <div className="slide-copy slide-copy-right">
               <p>Brownies Namiya untuk teman berbagi, waktu istirahat, dan momen manis di rumah.</p>
-              <div className="hero-actions"><a className="button-primary" href="#bakery">Lihat koleksi</a><a className="text-link" href={getWhatsAppUrl('Brownies Fudgy', config.whatsapp)} target="_blank" rel="noreferrer">Pesan brownies ↗</a></div>
+              <div className="hero-actions"><a className="button-primary" href="#bakery">Lihat koleksi</a><a className="text-link" href={getWhatsAppUrl('Brownies Fudgy', config.whatsapp)} target="_blank" rel="noreferrer">Pesan brownies {upArrow}</a></div>
             </div>
           </div>
 
@@ -355,7 +359,7 @@ function App() {
             </div>
             <div className="coffee-actions hero-actions">
               <a className="button-primary" href="#drinks">Lihat minuman</a>
-              <a className="text-link" href={getWhatsAppUrl('Brown Sugar / Aren Coffee', config.whatsapp)} target="_blank" rel="noreferrer">Pesan coffee ↗</a>
+              <a className="text-link" href={getWhatsAppUrl('Brown Sugar / Aren Coffee', config.whatsapp)} target="_blank" rel="noreferrer">Pesan coffee {upArrow}</a>
             </div>
           </div>
 
