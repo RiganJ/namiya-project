@@ -11,8 +11,9 @@
   --serif: 'Playfair Display', Georgia, serif;
   --content: 1240px;
 }
-.hero-arrow-down { transform: rotate(45deg); display: inline-block; }
-.hero-arrow-up { transform: rotate(-45deg); display: inline-block; }
+.hero-arrow-down, .hero-arrow-up { width: 1em !important; height: 1em !important; max-width: 1em; max-height: 1em; display: inline-block; flex: none; vertical-align: -.1em; }
+.hero-arrow-down { transform: rotate(45deg); }
+.hero-arrow-up { transform: rotate(-45deg); }
 
 .purchase-controls { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; margin-top: 12px; }
 .quantity-control { display: flex; border: 1px solid #cdbba6; border-radius: 8px; overflow: hidden; background: #fffaf3; }
@@ -514,7 +515,7 @@ body { overflow-x: clip; }
 @media (max-width: 480px) {
   .navbar { min-height: 68px; padding-inline: 14px; }
   .navbar .nav-cta { font-size: 0; }
-  .navbar .nav-cta span { font-size: 12px; }
+  .navbar .nav-cta svg { width: 12px !important; height: 12px !important; font-size: 12px; }
   .hero-product-composition img { top: 10svh; width: 145vw; }
   .hero-copy { left: 14px; right: 14px; bottom: 18px; }
   .hero h1 { margin-block: 11px 14px; font-size: clamp(41px, 12vw, 53px); }
