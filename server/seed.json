@@ -1,0 +1,155 @@
+[
+  {
+    "name": "Bolu Pandan",
+    "category": "Signature Cake",
+    "image": "/images/bolu-pandan.jpg",
+    "price": 65000,
+    "id": "product-1",
+    "kind": "bakery",
+    "active": true
+  },
+  {
+    "name": "Brownies Fudgy",
+    "category": "Brownies",
+    "image": "/images/fudgy-brownis.jpeg",
+    "price": 110000,
+    "id": "product-2",
+    "kind": "bakery",
+    "active": true
+  },
+  {
+    "name": "Namiya Brownies",
+    "category": "Brownies",
+    "image": "/images/namiya-brownis.jpeg",
+    "id": "product-3",
+    "kind": "bakery",
+    "price": null,
+    "active": true
+  },
+  {
+    "name": "Namiya Cake",
+    "category": "Celebration Cake",
+    "image": "/images/namiya-cake.jpg",
+    "id": "product-4",
+    "kind": "bakery",
+    "price": null,
+    "active": true
+  },
+  {
+    "name": "Soft Cookies Nutella Jar",
+    "category": "Cookie Jar",
+    "image": "/images/Soft-cookies-nutella-jar.jpeg",
+    "id": "product-5",
+    "kind": "bakery",
+    "price": null,
+    "active": true
+  },
+  {
+    "name": "Chocochip Mete",
+    "category": "Cookie Jar",
+    "image": "/images/chocochip-mete.jpeg",
+    "id": "product-6",
+    "kind": "bakery",
+    "price": null,
+    "active": true
+  },
+  {
+    "name": "Cornflake Cookies",
+    "category": "Cookie Jar",
+    "image": "/images/cornflake-cookies.jpeg",
+    "id": "product-7",
+    "kind": "bakery",
+    "price": null,
+    "active": true
+  },
+  {
+    "name": "Nastar Wisjman",
+    "category": "Special Selection",
+    "image": "/images/nastar-wisjman.jpeg",
+    "price": 95000,
+    "id": "product-8",
+    "kind": "bakery",
+    "active": true
+  },
+  {
+    "name": "Brown Sugar / Aren Coffee",
+    "category": "Signature Drink",
+    "image": "/images/brownsugar-coffee.jpeg",
+    "price": 83000,
+    "id": "product-9",
+    "kind": "drink",
+    "active": true
+  },
+  {
+    "name": "Matcha",
+    "category": "Signature Drink",
+    "image": "/images/matcha.jpeg",
+    "price": 73000,
+    "id": "product-10",
+    "kind": "drink",
+    "active": true
+  },
+  {
+    "name": "Thai Tea",
+    "category": "Signature Drink",
+    "image": "/images/thai tea.jpeg",
+    "price": 73000,
+    "id": "product-11",
+    "kind": "drink",
+    "active": true
+  },
+  {
+    "name": "Salted Caramel",
+    "category": "Signature Drink",
+    "image": "/images/salted-caramel-coffee.jpeg",
+    "price": 105000,
+    "id": "product-12",
+    "kind": "drink",
+    "active": true
+  },
+  {
+    "id": "hamper-1",
+    "name": "Hampers Collection 01",
+    "category": "Seasonal Edit · Special Moments",
+    "image": "/images/hampers-1.jpeg",
+    "kind": "hamper",
+    "price": null,
+    "active": true
+  },
+  {
+    "id": "hamper-2",
+    "name": "Hampers Collection 02",
+    "category": "Seasonal Edit · Special Moments",
+    "image": "/images/hampers-2.jpeg",
+    "kind": "hamper",
+    "price": null,
+    "active": true
+  },
+  {
+    "id": "hamper-3",
+    "name": "Hampers Collection 03",
+    "category": "Seasonal Edit · Special Moments",
+    "image": "/images/hampers-3.jpeg",
+    "kind": "hamper",
+    "price": null,
+    "active": true
+  },
+  {
+    "id": "hamper-4",
+    "name": "Hampers Collection 04",
+    "category": "Seasonal Edit · Special Moments",
+    "image": "/images/hampers-4.jpeg",
+    "kind": "hamper",
+    "price": null,
+    "active": true
+  },
+  {
+    "id": "hamper-5",
+    "name": "Hampers Collection 05",
+    "category": "Seasonal Edit · Special Moments",
+    "image": "/images/hampers-5.jpeg",
+    "kind": "hamper",
+    "price": null,
+    "active": true
+  }
+]
