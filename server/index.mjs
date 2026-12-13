@@ -49,6 +49,15 @@ const settings = () => {
 const products = () => db.prepare('SELECT body FROM products').all().map(row => JSON.parse(row.body))
 const orders = () => db.prepare('SELECT body FROM orders ORDER BY rowid DESC').all().map(row => JSON.parse(row.body))
 const audit = action => db.prepare('INSERT INTO audit(created,action) VALUES (?,?)').run(new Date().toISOString(), action)
+const orderDateKey = () => {
+  const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: '2-digit', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
+  return ['year', 'month', 'day'].map(type => parts.find(part => part.type === type).value).join('-')
+}
+const nextOrderId = () => {
+  const day = orderDateKey()
+  const sequence = db.prepare('INSERT INTO order_sequences VALUES (?,1) ON CONFLICT(day) DO UPDATE SET count=count+1 RETURNING count').get(day).count
+  return `NAMIYA-${day}${String(sequence).padStart(4, '0')}`
+}
 const limits = new Map()
 function limit(key, max) {
   const now = Date.now(); const entry = limits.get(key)
@@ -110,10 +119,7 @@ http.createServer(async (req, res) => {
       })
       const subtotal = items.reduce((sum, p) => sum + (p.price || 0) * p.quantity, 0)
       const pending = items.some(p => p.price === null)
-      const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: '2-digit', month: '2-digit', day: '2-digit' }).formatToParts(new Date())
-      const dateKey = ['year', 'month', 'day'].map(type => day.find(part => part.type === type).value).join('-')
-      const sequence = db.prepare('INSERT INTO order_sequences VALUES (?,1) ON CONFLICT(day) DO UPDATE SET count=count+1 RETURNING count').get(dateKey).count
-      const id = `NAMIYA-${dateKey}${String(sequence).padStart(4, '0')}`
+      const id = nextOrderId()
       const rp = value => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(value)
       const values = {
         nomor_pesanan: id, nama: name,
@@ -122,7 +128,7 @@ http.createServer(async (req, res) => {
         catatan: `Belum termasuk ongkir${pending ? ' dan produk yang belum memiliki harga' : ''}.`,
       }
       const message = `${config.whatsappOpening}\n\nPesanan: ${id}\nNama: ${name}\n\nDAFTAR BELANJA\n${values.daftar_belanja}\n\n${values.total}\n${values.catatan}\n\n${config.whatsappClosing}`
-      const order = { id, name, phone, customerId, items, subtotal, total: pending ? null : subtotal, status: 'draft', created: new Date().toISOString(), paidAt: null, whatsappUrl: `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}` }
+      const order = { id, name, phone, customerId, items, subtotal, total: pending ? null : subtotal, status: 'awaiting_payment', created: new Date().toISOString(), paidAt: null, whatsappUrl: `https://wa.me/${config.whatsapp}?text=${encodeURIComponent(message)}` }
       db.prepare('INSERT INTO orders VALUES (?,?,?)').run(id, key, JSON.stringify(order))
       return json(res, 201, { id, whatsappUrl: order.whatsappUrl, items })
     }
@@ -163,6 +169,63 @@ http.createServer(async (req, res) => {
         if (input.status === 'paid' && order.total === null) fail('Isi total akhir sebelum konfirmasi pembayaran')
         order.status = input.status; order.paidAt = input.status === 'paid' ? order.paidAt || new Date().toISOString() : null
         db.prepare('UPDATE orders SET body=? WHERE id=?').run(JSON.stringify(order), order.id); audit(`Order ${order.id}: ${order.status}, total ${order.total}`)
+        return json(res, 200, { ok: true })
+      }
+      if (route === '/api/admin/orders/create' && req.method === 'POST') {
+        const input = await body(req)
+        const name = text(input.name, 100)
+        if (!Array.isArray(input.items) || input.items.length < 1 || input.items.length > 100) fail('Tambahkan minimal satu menu')
+        const catalog = products()
+        const seen = new Set()
+        const items = input.items.map(line => {
+          const product = catalog.find(item => item.id === line.id)
+          if (!product || seen.has(line.id) || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99) fail('Menu atau jumlah tidak valid')
+          seen.add(line.id)
+          return { id: product.id, name: product.name, price: product.price ?? null, quantity: line.quantity }
+        })
+        const subtotal = items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0)
+        const total = input.total === null ? null : money(input.total)
+        if (!['draft', 'awaiting_payment', 'paid', 'cancelled'].includes(input.status)) fail('Status tidak valid')
+        if (input.status === 'paid' && total === null) fail('Isi total akhir sebelum menandai lunas')
+        const id = nextOrderId()
+        const order = { id, name, phone: '', customerId: null, items, subtotal, total, status: input.status, created: new Date().toISOString(), paidAt: input.status === 'paid' ? new Date().toISOString() : null, source: 'admin', whatsappUrl: null }
+        db.prepare('INSERT INTO orders VALUES (?,?,?)').run(id, `admin-${randomUUID()}`, JSON.stringify(order))
+        audit(`Order created: ${id}`)
+        return json(res, 201, order)
+      }
+      if (route === '/api/admin/orders/update' && req.method === 'POST') {
+        const input = await body(req)
+        const id = text(input.id, 100)
+        const row = db.prepare('SELECT body FROM orders WHERE id=?').get(id)
+        if (!row) fail('Pesanan tidak ditemukan', 404)
+        const order = JSON.parse(row.body)
+        if (!Array.isArray(input.items) || !input.items.length || input.items.length > 100) fail('Tambahkan minimal satu menu')
+        const seen = new Set()
+        const current = new Map(order.items.map(item => [item.id, item]))
+        const catalog = new Map(products().map(item => [item.id, item]))
+        order.items = input.items.map(line => {
+          const product = current.get(line.id) || catalog.get(line.id)
+          if (!product || seen.has(line.id) || !Number.isInteger(line.quantity) || line.quantity < 1 || line.quantity > 99) fail('Menu atau jumlah tidak valid')
+          seen.add(line.id)
+          return { id: product.id, name: product.name, price: product.price ?? null, quantity: line.quantity }
+        })
+        order.name = text(input.name, 100)
+        order.subtotal = order.items.reduce((sum, item) => sum + (item.price ?? 0) * item.quantity, 0)
+        order.total = input.total === null ? null : money(input.total)
+        if (!['draft', 'awaiting_payment', 'paid', 'cancelled'].includes(input.status)) fail('Status tidak valid')
+        if (input.status === 'paid' && order.total === null) fail('Isi total akhir sebelum menandai lunas')
+        order.status = input.status
+        order.paidAt = input.status === 'paid' ? order.paidAt || new Date().toISOString() : null
+        db.prepare('UPDATE orders SET body=? WHERE id=?').run(JSON.stringify(order), id)
+        audit(`Order updated: ${id}`)
+        return json(res, 200, order)
+      }
+      if (route === '/api/admin/orders/delete' && req.method === 'POST') {
+        const id = text((await body(req)).id, 100)
+        const row = db.prepare('SELECT body FROM orders WHERE id=?').get(id)
+        if (!row) fail('Pesanan tidak ditemukan', 404)
+        db.prepare('DELETE FROM orders WHERE id=?').run(id)
+        audit(`Order deleted: ${row.body}`)
         return json(res, 200, { ok: true })
       }
     }
