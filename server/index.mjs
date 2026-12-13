@@ -6,6 +6,11 @@ import path from 'node:path'
 import { promptPassword } from './password-prompt.mjs'
 
 const root = process.cwd()
+const releaseFile = path.join(root, '.release-version')
+
+const releaseVersion = existsSync(releaseFile)
+  ? readFileSync(releaseFile, 'utf8').trim()
+  : 'development'
 const data = process.env.DATA_DIR || path.join(root, 'data')
 mkdirSync(data, { recursive: true, mode: 0o700 })
 mkdirSync(path.join(data, 'uploads'), { recursive: true })
@@ -63,6 +68,14 @@ const cookie = (token, age) => `namiya_session=${token}; HttpOnly; SameSite=Stri
 http.createServer(async (req, res) => {
   try {
     const url = new URL(req.url, origin); const route = url.pathname
+    if (route === '/api/health' && req.method === 'GET') {
+  db.prepare('SELECT 1').get()
+
+  return json(res, 200, {
+    status: 'ok',
+    version: releaseVersion
+  })
+}
     if (req.method !== 'GET' && req.headers.origin !== origin) fail('Origin tidak diizinkan', 403)
     if (route === '/api/login' && req.method === 'POST') {
       limit(`login:${req.socket.remoteAddress}`, 10)

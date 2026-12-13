@@ -26,6 +26,12 @@ test('admin authorization, catalog, checkout and payment persistence', async () 
     return { response, data: await response.json() }
   }
   try {
+    const health = await call('/api/health')
+
+    assert.equal(health.response.status, 200)
+    assert.equal(health.data.status, 'ok')
+    assert.equal(health.data.version, 'development')
+
     assert.equal((await call('/api/admin')).response.status, 401)
     assert.equal((await fetch(origin + '/uploads/..%2Fnamiya.sqlite')).status, 404)
     assert.equal((await call('/api/login', { email: 'test@example.com', password: 'wrong' })).response.status, 401)
